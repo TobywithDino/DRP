@@ -135,6 +135,21 @@ api_models = {
 
     "Qwen3VLNTQwen332BRound2": partial(QwenVLMultiStepAPI, vl_model="qwen3-vl-plus", lm_model="qwen3-32b", temperature=0, retry=10),
 
+    # DRP on local vLLM servers (scripts/serve_drp.sh). Same prompts and 2 rounds as the paper.
+    # "Greedy" keeps the paper setting (temperature=0). "Sample" uses the Qwen3 thinking-mode sampling
+    # recommended by Qwen (T=0.6, top_p=0.95, top_k=20), since greedy decoding can make Qwen3 loop.
+    "DRPLocal-VL7B-Q3-4B-Greedy": partial(DRPLocal, vl_model="Qwen2.5-VL-7B-Instruct", lm_model="Qwen3-4B", temperature=0, round=2, retry=10, log_dir="drp_logs/DRPLocal-VL7B-Q3-4B-Greedy"),
+    "DRPLocal-VL7B-Q3-4B-Sample": partial(DRPLocal, vl_model="Qwen2.5-VL-7B-Instruct", lm_model="Qwen3-4B", temperature=0, round=2, retry=10, lm_sampling=dict(temperature=0.6, top_p=0.95, top_k=20), log_dir="drp_logs/DRPLocal-VL7B-Q3-4B-Sample"),
+
+    # DRP + Plan-and-Budget on the reasoner (vlmeval/api/drp_pnb.py). Same sampling and 2 rounds as
+    # DRPLocal-VL7B-Q3-4B-Sample. Budget = 0.5 x baseline mean tokens at the level, minus a 15% margin in the
+    # prompt; each query round gets 20% of it, the final call the rest (split by P&B polynomial decay).
+    #   Label: planner is given the dataset difficulty label.   Pred: planner predicts the level.
+    #   NoCap: budget only in the prompt (as in the P&B paper), no forced stop.
+    "DRPPnB-VL7B-Q3-4B-Label": partial(DRPPlanBudget, vl_model="Qwen2.5-VL-7B-Instruct", lm_model="Qwen3-4B", temperature=0, round=2, retry=10, lm_sampling=dict(temperature=0.6, top_p=0.95, top_k=20), use_label_level=True, log_dir="drp_logs/DRPPnB-VL7B-Q3-4B-Label"),
+    "DRPPnB-VL7B-Q3-4B-Pred": partial(DRPPlanBudget, vl_model="Qwen2.5-VL-7B-Instruct", lm_model="Qwen3-4B", temperature=0, round=2, retry=10, lm_sampling=dict(temperature=0.6, top_p=0.95, top_k=20), use_label_level=False, log_dir="drp_logs/DRPPnB-VL7B-Q3-4B-Pred"),
+    "DRPPnB-VL7B-Q3-4B-Label-NoCap": partial(DRPPlanBudget, vl_model="Qwen2.5-VL-7B-Instruct", lm_model="Qwen3-4B", temperature=0, round=2, retry=10, lm_sampling=dict(temperature=0.6, top_p=0.95, top_k=20), use_label_level=True, hard_cap=False, log_dir="drp_logs/DRPPnB-VL7B-Q3-4B-Label-NoCap"),
+
     # Reka
     "RekaEdge": partial(Reka, model="reka-edge-20240208"),
     "RekaFlash": partial(Reka, model="reka-flash-20240226"),

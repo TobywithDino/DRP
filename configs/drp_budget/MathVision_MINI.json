@@ -1,0 +1,20 @@
+{
+  "source": "DRPLocal-VL7B-Q3-4B-Sample on MathVision_MINI",
+  "n_questions": 304,
+  "provisional": false,
+  "overall": 9370.5,
+  "per_level": {
+    "1": 5804.6,
+    "2": 7361.6,
+    "3": 9442.6,
+    "4": 12443.9,
+    "5": 12479.0
+  },
+  "n_per_level": {
+    "1": 53,
+    "2": 82,
+    "3": 56,
+    "4": 45,
+    "5": 68
+  }
+}

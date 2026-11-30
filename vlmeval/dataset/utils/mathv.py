@@ -1,5 +1,6 @@
 from ...smp import *
 from ...utils import can_infer
+import re
 import timeout_decorator
 try:
     from latex2sympy2 import latex2sympy
@@ -101,10 +102,28 @@ def list_to_dict(lst):
     return {chr(65 + i): val for i, val in enumerate(lst)}
 
 
+def clean_judge_res(res):
+    """Keep only the answer from the judge output.
+
+    gpt-4o-mini replies with just the answer (e.g. "6"). Our local judge (Qwen3-4B) often
+    repeats the prompt's cue ("Extracted answer: 6"), or adds markdown / $...$ / \\boxed{}.
+    Then the whole string was compared with the ground truth and a right answer was scored
+    as wrong. Take the text after the last "Extracted answer:" and strip that wrapping.
+    """
+    s = str(res)
+    m = re.findall(r'extracted answer\s*[:：]\s*\**\s*(.*)', s, flags=re.I)
+    if m:
+        s = m[-1]
+    s = s.strip().strip('*').strip()
+    s = re.sub(r'^\$+|\$+$', '', s).strip()
+    s = re.sub(r'^\\boxed\{(.*)\}$', r'\1', s).strip()
+    return s.rstrip('.').strip()
+
+
 def post_check(line, prefetch=False):
     res = None
     ans = line['answer']
-    response = line['prediction'] if prefetch else line['res']
+    response = line['prediction'] if prefetch else clean_judge_res(line['res'])
     try:
         if len(eval(line['choices'])) > 0:
             ans = line['answer']

@@ -1,0 +1,9 @@
+# local weights, envs, run outputs
+models/
+.venv/
+outputs/
+drp_logs/
+logs/
+__pycache__/
+*.egg-info/
+.env

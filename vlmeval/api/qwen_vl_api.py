@@ -796,7 +796,10 @@ class QwenVLMultiStepAPI(Qwen2VLPromptMixin, BaseAPI):
             "final_answer": final_answer,
         })
         # 记录完整的QA过程
-        dir_name = 'MathVista_QwenVLMaxQwen3_9_22'
+        # Subclasses (e.g. DRPLocal) can set `log_dir` and add token usage via `collect_usage()`.
+        if hasattr(self, 'collect_usage'):
+            qa_process["usage"] = self.collect_usage()
+        dir_name = getattr(self, 'log_dir', None) or 'MathVista_QwenVLMaxQwen3_9_22'
         os.makedirs(dir_name, exist_ok=True)
         with open(f'{dir_name}/{image_path[0].split("/")[-1]}_{qa_process["timestamp"]}.json', 'w') as f:
             json.dump(qa_process, f, indent=4, ensure_ascii=False)

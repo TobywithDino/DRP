@@ -4,6 +4,9 @@ from vlmeval.dataset import SUPPORTED_DATASETS
 from vlmeval.config import *
 from vlmeval.smp import *
 
+# The DRP fork removed llava_series from config.py; keep `import vlmeval` working.
+llava_series = globals().get('llava_series', {})
+
 # Define valid modes
 MODES = ('dlist', 'mlist', 'missing', 'circular', 'localize', 'check', 'run', 'eval', 'merge_pkl', 'scan')
 
